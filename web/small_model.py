@@ -12,6 +12,16 @@ def runtime():
     import onnxruntime as ort
     from tokenizers import Tokenizer
     folder=Path(__file__).resolve().parent/'weights'
+    if not (folder/'model_quantized.onnx').is_file():
+        from tempfile import TemporaryDirectory
+        from fetch_model import download
+        with TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            download(folder)
+            return load_session(folder,np,ort,Tokenizer)
+    return load_session(folder,np,ort,Tokenizer)
+
+def load_session(folder,np,ort,Tokenizer):
     tokenizer=Tokenizer.from_file(str(folder/'tokenizer.json'))
     if hasattr(tokenizer,'compile'):
         tokenizer=tokenizer.compile()
