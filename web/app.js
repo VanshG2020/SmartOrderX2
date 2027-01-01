@@ -73,7 +73,9 @@ async function command(msg){
 
  const {intent,order_id:ref,status,note,engine,source,confirm:ask,...fields}=await api('/chat','POST',{message:msg});
  $('#engine').textContent=engine+' · '+source;
- if(ask&&!confirm('Create an order for '+fields.quantity+' × '+fields.part_name+'?'))return;
+ if(ask&&intent==='create_order'&&!confirm('Create an order for '+fields.quantity+' × '+fields.part_name+'?'))return;
+ if(ask&&intent==='add_quality_note'&&!confirm('Add note to '+ref+'? '+note))return;
+ if(ask&&intent==='update_status'&&status!=='Cancelled'&&!confirm('Set '+ref+' to '+status+'?'))return;
  if(intent==='list_orders'){
    await load();say(orders.map(o=>o.order_number+' · '+o.part_name+' · '+o.status).join('\n')||'No orders yet.');return;
  }

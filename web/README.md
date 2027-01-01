@@ -1,6 +1,6 @@
 # SmartOrderX2 on Vercel
 
-Adapted from [manu-ngowda/SmartOrderX2](https://github.com/manu-ngowda/SmartOrderX2). This deployment uses the web directory, Supabase Auth and row-level security. SmolLM2 scores order intents. FastAPI validates commands and extracts quantities, order references, dates and notes with Python rules. Explicit commands take precedence when they disagree. Inferred creation requests require confirmation and recognition can fail on unfamiliar wording. Signed-in order requests go through the FastAPI backend and use the caller’s token under Supabase row-level security. No external language model or admin credential is used.
+Adapted from [manu-ngowda/SmartOrderX2](https://github.com/manu-ngowda/SmartOrderX2). This deployment uses the web directory, Supabase Auth and row-level security. For conversational requests, TF-IDF cosine similarity compares word and phrase features to example intents. SmolLM2 adds a vote to resolve close matches. TF-IDF can run alone when inference is unavailable. FastAPI validates commands and extracts quantities, order references, dates and notes with Python rules. Explicit commands take precedence when they disagree. Inferred changes require confirmation and recognition can fail on unfamiliar wording. Signed-in order requests go through the FastAPI backend and use the caller’s token under Supabase row-level security. No external language model or admin credential is used.
 
 ## Try it
 
@@ -9,7 +9,9 @@ Choose **Try sample workspace** for an in-memory session. Refreshing clears samp
 - Create order for 20 bolts made of steel
 - Set SOX-DEMO-01 to Accepted
 - Log note for SOX-DEMO-01: Inspection complete
-- List orders
+- What have I ordered?
+- Please approve SOX-DEMO-01
+- Save a comment on SOX-DEMO-02: Checked
 
 Only accepted orders within the 30-day window can be cancelled. Never enter sensitive data in a demo.
 

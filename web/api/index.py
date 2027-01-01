@@ -108,7 +108,7 @@ def parse_command(body:ChatMessage):
     ref=re.search(r'\bSOX-[a-z0-9-]+',msg,re.I)
     if ref:
         order=ref.group().upper()
-        if re.search(r'\bnote\b',msg,re.I):
+        if re.match(r'^(?:log|add|save|record) (?:a )?(?:quality )?note\b',msg,re.I):
             note=msg.partition(':')[2].strip()
             if not note:
                 raise HTTPException(422,'Add a colon followed by your note.')
@@ -133,6 +133,7 @@ def parse_command(body:ChatMessage):
     return dict(intent='unknown')
 
 from small_model import choose, MODEL
+from intent import REF, QTY, predict
 
 EXAMPLES = """Request: Please purchase 30 bolts
 Intent: create
@@ -154,22 +155,40 @@ LABELS={'create':'create_order','view':'get_order','list':'list_orders',
 def classify(body: ChatMessage):
     """Model proposes an intent. Validate entities independently of predictions."""
     msg=body.message.strip()
-    result=parse_command(body)
+    refs=re.findall(REF,msg,re.I)
+    head,_,note=msg.partition(':')
+    if len(refs)>1 or re.search(r"\b(no|not|never|without|don['’]?t|do\s+not|shouldn['’]?t|cannot|can['’]?t)\b",head,re.I):
+        return dict(intent='unknown',engine='validation',source='ambiguous')
+    engine=MODEL
     try:
         label=choose('Tag each request with its intent. Use only create, view, list, change, note, other.',
                      EXAMPLES+msg, [' '+x for x in LABELS],prefix='Intent:').strip()
+        model=LABELS[label]
     except (ValueError,ImportError,RuntimeError,OSError):
-        return dict(result,engine='rules',source='fallback')
-    prediction=LABELS[label]
-    source='agreement' if prediction==result['intent'] else 'validated command'
-    if result['intent']=='unknown':
-        # Only propose writes when quantity and item are explicit. UI must confirm first.
-        proposal=re.fullmatch(r"(?:i (?:need|want|would like)|please (?:get|buy)|can (?:i|we) (?:have|get)) ([1-9]\d{0,6}) ([\w -]{1,100})[.?]?",msg,re.I)
-        if prediction=='create_order' and proposal:
-            result=parse_command(ChatMessage(message='Order '+proposal[1]+' '+proposal[2]))
-            result['confirm']=True
-            source='model'
-        elif prediction=='list_orders' and re.search(r'\b(orders|ordered|purchases)\b',msg,re.I):
-            result={'intent':'list_orders'}
-            source='model'
-    return dict(result,engine=MODEL,source=source)
+        engine='TF-IDF'
+        model=None
+    intent=predict(msg,model)
+    def answer(result,source='NLP'):
+        return dict(result,engine=engine,source=source)
+    explicit=parse_command(body)
+    if explicit['intent'] not in ('unknown','get_order'):
+        return answer(explicit,'agreement' if model==explicit['intent'] else 'validated command')
+    if refs:
+        ref=refs[0].upper()
+        if intent=='add_quality_note' and note.strip():
+            return answer(dict(intent=intent,order_id=ref,note=note.strip(),confirm=True))
+        if intent=='update_status' and not re.match(r'^(has|is|was|when|why|did|how|what)\b',head,re.I):
+            options={'Accepted':r'accept(?:ed)?|approve','In Review':r'(?:in|under) review',
+                     'Received':'received','Cancelled':r'cancel(?:led)?'}
+            statuses=[k for k,v in options.items() if re.search(r'\b(?:'+v+r')\b',head,re.I)]
+            if len(statuses)==1:
+                return answer(dict(intent=intent,order_id=ref,status=statuses[0],confirm=True))
+        return answer(explicit,'lookup')
+    if intent=='create_order':
+        match=re.search(QTY,msg.rstrip('.?!'),re.I)
+        if match and len(match[2])<=330 and re.search(r'\b(need|want|like|order|buy|get|purchase|source|send)\b',msg[:match.start()],re.I):
+            result=parse_command(ChatMessage(message='Order '+match[1]+' '+match[2]))
+            return answer(dict(result,confirm=True),'model' if model==intent else 'NLP')
+    if intent=='list_orders' and re.search(r'\b(orders?|ordered|purchases)\b',msg,re.I):
+        return answer(dict(intent=intent))
+    return answer(dict(intent='unknown'))
