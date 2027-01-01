@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "python3 fetch_model.py && npm run build",
   "outputDirectory": "public",
   "headers": [
     {
@@ -22,5 +22,10 @@
       "source": "/api/(.*)",
       "destination": "/api/index"
     }
-  ]
+  ],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{weights/**,*.json}"
+    }
+  }
 }

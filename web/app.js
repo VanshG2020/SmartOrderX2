@@ -71,7 +71,9 @@ async function change(o,status){
 }
 async function command(msg){
 
- const {intent,order_id:ref,status,note,...fields}=await api('/chat','POST',{message:msg});
+ const {intent,order_id:ref,status,note,engine,source,confirm:ask,...fields}=await api('/chat','POST',{message:msg});
+ $('#engine').textContent=engine+' · '+source;
+ if(ask&&!confirm('Create an order for '+fields.quantity+' × '+fields.part_name+'?'))return;
  if(intent==='list_orders'){
    await load();say(orders.map(o=>o.order_number+' · '+o.part_name+' · '+o.status).join('\n')||'No orders yet.');return;
  }
@@ -96,7 +98,10 @@ async function command(msg){
 }
 $('#chatForm').onsubmit=e=>{e.preventDefault();run(async()=>{
  const input=$('#chatInput'),msg=input.value.trim();if(!msg)return;
- input.value='';say(msg,'user');await command(msg);
+ input.value='';say(msg,'user');
+ const send=$('#chatForm button');
+ send.disabled=true;send.textContent='…';input.disabled=true;
+ try{await command(msg)}finally{send.disabled=false;send.textContent='Send';input.disabled=false;input.focus()}
 })};
 $('#chatInput').maxLength=350;
 $('#seed').onclick=()=>run(seed);

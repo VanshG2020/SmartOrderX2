@@ -100,8 +100,7 @@ async def cancel(order_id:UUID,db=Depends(database)):
 async def add_note(order_id:UUID,body:QualityNoteCreate,db=Depends(database)):
     return (await request(db,'POST','quality_notes',body={'order_id':str(order_id),'note':body.note}))[0]
 
-@app.post('/api/chat')
-def classify(body:ChatMessage):
+def parse_command(body:ChatMessage):
     """Extract the original intents and entities. This route cannot change data."""
     msg=body.message.strip()
     if re.fullmatch(r'(list|show)( my| all)? orders[.!]?',msg,re.I):
@@ -132,3 +131,45 @@ def classify(body:ChatMessage):
                 raise HTTPException(422,'Use a valid deadline in YYYY-MM-DD format.')
         return dict(intent='create_order',quantity=int(match[1]),part_name=part,material=material,deadline=deadline)
     return dict(intent='unknown')
+
+from small_model import choose, MODEL
+
+EXAMPLES = """Request: Please purchase 30 bolts
+Intent: create
+Request: How is SOX-903 doing?
+Intent: view
+Request: Show all my purchases
+Intent: list
+Request: Mark SOX-456 as Accepted
+Intent: change
+Request: Add a note for SOX-678: tested
+Intent: note
+Request: What time is it?
+Intent: other
+Request: """
+LABELS={'create':'create_order','view':'get_order','list':'list_orders',
+        'change':'update_status','note':'add_quality_note','other':'unknown'}
+
+@app.post('/api/chat')
+def classify(body: ChatMessage):
+    """Model proposes an intent. Validate entities independently of predictions."""
+    msg=body.message.strip()
+    result=parse_command(body)
+    try:
+        label=choose('Tag each request with its intent. Use only create, view, list, change, note, other.',
+                     EXAMPLES+msg, [' '+x for x in LABELS],prefix='Intent:').strip()
+    except (ValueError,ImportError,RuntimeError,OSError):
+        return dict(result,engine='rules',source='fallback')
+    prediction=LABELS[label]
+    source='agreement' if prediction==result['intent'] else 'validated command'
+    if result['intent']=='unknown':
+        # Only propose writes when quantity and item are explicit. UI must confirm first.
+        proposal=re.fullmatch(r"(?:i (?:need|want|would like)|please (?:get|buy)|can (?:i|we) (?:have|get)) ([1-9]\d{0,6}) ([\w -]{1,100})[.?]?",msg,re.I)
+        if prediction=='create_order' and proposal:
+            result=parse_command(ChatMessage(message='Order '+proposal[1]+' '+proposal[2]))
+            result['confirm']=True
+            source='model'
+        elif prediction=='list_orders' and re.search(r'\b(orders|ordered|purchases)\b',msg,re.I):
+            result={'intent':'list_orders'}
+            source='model'
+    return dict(result,engine=MODEL,source=source)
