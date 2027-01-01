@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartOrderX2 - Login</title>
+    <link rel="stylesheet" href="style.css">
+<script defer src="/app.js"></script></head>
+<body>
+    <div class="auth-container">
+        <!-- Login Card -->
+        <div id="loginCard" class="auth-card glass">
+            <div class="auth-header">
+                <h1>SmartOrderX2</h1>
+                <p>Sign in to manage your orders</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="name@company.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input minlength="8" type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" id="loginBtn">Login</button>
+            </form><p class="notice" role="status"></p>
+            <button type="button" id="guest">Try sample workspace</button><div class="auth-footer">
+                Don't have an account? <a href="#" class="toggle">Sign up</a>
+            </div>
+        </div>
+
+        <!-- Signup Card -->
+        <div id="signupCard" class="auth-card glass hidden">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Get started with SmartOrderX2</p>
+            </div>
+            <form id="signupForm">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" required placeholder="John Doe">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" required placeholder="name@company.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input minlength="8" type="password" id="signupPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" id="signupBtn">Sign Up</button>
+            </form><p class="notice" role="status"></p>
+            <div class="auth-footer">
+                Already have an account? <a href="#" class="toggle">Login</a>
+            </div>
+        </div>
+    </div>
+    <footer>Adapted from <a href="https://github.com/manu-ngowda/SmartOrderX2">manu-ngowda / SmartOrderX2</a> · Local command parsing</footer>
+
+    <div class="dashboard-layout hidden">
+        <!-- Chat Sidebar -->
+        <aside class="chat-sidebar glass">
+            <div class="chat-header">
+                <h3>Order assistant</h3>
+                <span style="font-size: 0.7rem; color: var(--accent)">Local commands</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    Hello! I'm your SmartOrderX2 assistant. You can say things like:
+                    <br><br>
+                    • "Create order for 50 gears"
+                    <br>
+                    • "Set SOX-DEMO-01 to In Review"
+                    <br>
+                    • "Log note for SOX-DEMO-01: Quality passed"
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <form id="chatForm" style="display: flex; gap: 0.5rem">
+                    <input type="text" id="chatInput" placeholder="Type a message..." required autocomplete="off">
+                    <button type="submit" style="width: auto; padding: 0.75rem 1rem">Send</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div style="display: flex; align-items: center; gap: 1rem;flex-wrap:wrap">
+                    <div>
+                        <h1 style="font-size: 1.5rem">Order Dashboard</h1>
+                        <p class="text-dim" id="userGreeting">Welcome back</p>
+                    </div>
+                    <button id="seed" style="width:auto">Load sample orders</button>
+                </div>
+                <button id="logout" style="width: auto; padding: 0.5rem 1rem; background: #334155">Logout</button>
+            </header>
+
+            <p role="status" id="status"></p><div class="order-grid" id="orderGrid">
+                <!-- Orders will be rendered here -->
+            </div>
+        </main>
+    </div>
+
+    </body></html>
