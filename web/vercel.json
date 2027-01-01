@@ -24,7 +24,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": "*.json"
+      "excludeFiles": "node_modules/**"
     }
   },
   "buildCommand": "npm run build"
