@@ -1,6 +1,6 @@
 # SmartOrderX2 on Vercel
 
-Adapted from [manu-ngowda/SmartOrderX2](https://github.com/manu-ngowda/SmartOrderX2). This deployment uses the web directory, Supabase Auth and row-level security. The assistant parses commands in JavaScript. No external language model or admin credential is used.
+Adapted from [manu-ngowda/SmartOrderX2](https://github.com/manu-ngowda/SmartOrderX2). This deployment uses the web directory, Supabase Auth and row-level security. FastAPI extracts intents and entities with Python rules. Signed-in order requests go through the FastAPI backend and use the caller’s token under Supabase row-level security. No external language model or admin credential is used.
 
 ## Try it
 
@@ -15,4 +15,5 @@ Only accepted orders within the 30-day window can be cancelled. Never enter sens
 
 ## Build
 
-Run `npm ci` and `npm run build` in this directory. Serve public over HTTPS or localhost. Vercel uses web as its root. The browser uses a publishable key. For another Supabase instance, set the URL and publishable key in app.js, update the CSP in vercel.json and provision equivalent per-user tables, policies, sample RPC and history trigger. The legacy development schema disables row-level security and should not be used for this build.
+Run `npm ci` and `npm run build` in this directory. The public directory contains static assets. Vercel also serves api/index.py with the dependencies in requirements.txt. Vercel uses web as its root. The browser uses a publishable key. For another Supabase instance, set the URL and publishable key in app.js and api/index.py, update the CSP in vercel.json and provision equivalent per-user tables, policies, sample RPC and history trigger. The legacy development schema disables row-level security and should not be used for this build.
+

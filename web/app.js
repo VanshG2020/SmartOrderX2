@@ -32,8 +32,21 @@ function render(){
    grid.append(card);
  }
 }
+
+async function api(path, method='GET', body){
+ const headers={'Content-Type':'application/json'};
+ if(path!=='/chat'){
+   const session=check(await db.auth.getSession()).session;
+   if(!session)throw Error('Please sign in again.');
+   headers.Authorization='Bearer '+session.access_token;
+ }
+ const response=await fetch('/api'+path,{method,headers,body:JSON.stringify(body)});
+ const data=await response.json();
+ if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Please check the order fields.');
+ return data;
+}
 async function load(){
- if(!guest)orders=check(await db.from('orders').select('*,quality_notes(note),status_history(new_status,changed_at)').order('created_at',{ascending:false}));
+ if(!guest)orders=await api('/orders');
  render();
 }
 async function seed(){
@@ -52,35 +65,31 @@ async function change(o,status){
   if(!confirm('Cancel '+o.order_number+'?'))return;
  }
  if(guest){o.status=status;o.status_history.push({new_status:status,changed_at:new Date().toISOString()})}
- else check(await db.from('orders').update({status}).eq('id',o.id).eq('status',o.status).select().single());
+ else if(status==='Cancelled')await api('/orders/'+o.id+'/cancel','DELETE');
+ else await api('/orders/'+o.id+'/status','PATCH',{status,previous:o.status});
  say(o.order_number+' · '+status);await load();
 }
 async function command(msg){
- const ref=msg.match(/\bSOX-[a-z0-9-]+/i)?.[0].toUpperCase();
- if(/^(list|show)( my| all)? orders[.!]?$/i.test(msg)){await load();say(orders.map(o=>o.order_number+' · '+o.part_name+' · '+o.status).join('\n')||'No orders yet.');return}
- if(ref){
-  const o=orders.find(x=>x.order_number===ref);
-  if(!o)throw Error('Order not found in this workspace.');
-  if(/\bnote\b/i.test(msg)){
-   const note=msg.slice(msg.indexOf(':')+1).trim();
-   if(!msg.includes(':')||!note)throw Error('Try “Log note for '+ref+': Quality passed”.');
-   if(guest)o.quality_notes.push({note});else check(await db.from('quality_notes').insert({order_id:o.id,note}));
-   say('Note saved for '+ref);return load();
-  }
-  if(/^cancel\b/i.test(msg))return change(o,'Cancelled');
-  if(/^(set|update|mark|change|move)\b/i.test(msg)){
-   const status=['In Review','Accepted','Received','Cancelled'].find(s=>msg.toLowerCase().endsWith(s.toLowerCase()));
-   if(!status)throw Error('Choose Received, In Review, Accepted or Cancelled.');
-   return change(o,status);
-  }
-  return say(ref+' · '+o.quantity+' × '+o.part_name+' · '+o.status);
+
+ const {intent,order_id:ref,status,note,...fields}=await api('/chat','POST',{message:msg});
+ if(intent==='list_orders'){
+   await load();say(orders.map(o=>o.order_number+' · '+o.part_name+' · '+o.status).join('\n')||'No orders yet.');return;
  }
- const m=msg.match(/^(?:please )?(?:(?:create|add|place|make|new)(?: an?| the)?(?: new)? )?order(?: for| of)? (\d{1,7}) (.+)$/i);
- if(m&&+m[1]>0){
-   const parts=m[2].match(/^(.*?)(?: made of (.*?))?(?: (?:by|due) (\d{4}-\d\d-\d\d))?$/i);
-   const order={order_number:'SOX-'+crypto.randomUUID().slice(0,8).toUpperCase(),quantity:+m[1],part_name:parts[1],material:parts[2]||null,deadline:parts[3]||null,status:'Received'};
+ if(ref){
+   const o=orders.find(x=>x.order_number===ref);
+   if(!o)throw Error('Order not found in this workspace.');
+   if(intent==='add_quality_note'){
+     if(guest)o.quality_notes.push({note});
+     else await api('/orders/'+o.id+'/quality','POST',{note});
+     say('Note saved for '+ref);return load();
+   }
+   if(intent==='update_status')return change(o,status);
+   const current=guest?o:await api('/orders/'+o.id);
+   return say(ref+' · '+current.quantity+' × '+current.part_name+' · '+current.status);
+ }
+ if(intent==='create_order'){
+   const order=guest?{...fields,order_number:'SOX-'+crypto.randomUUID().slice(0,8).toUpperCase(),status:'Received'}:await api('/orders','POST',fields);
    if(guest)orders.unshift({...order,created_at:new Date().toISOString(),quality_notes:[],status_history:[]});
-   else check(await db.from('orders').insert(order));
    say('Created '+order.order_number+' · '+order.part_name);return load();
  }
  say('Try “Create order for 20 bolts made of steel”, “List orders”, “Set SOX-DEMO-01 to Accepted” or “Log note for SOX-DEMO-01: Checked”.');
