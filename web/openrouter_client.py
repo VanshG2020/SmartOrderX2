@@ -41,7 +41,7 @@ def choose(system, text, choices, prefix=''):
     payload = {
         'model': MODEL,
         'temperature': 0,
-        'max_tokens': 16,
+        'max_tokens': 256,
         'messages': [
             {'role': 'system', 'content': f'{system} Answer with exactly one word from: {", ".join(labels)}.'},
             {'role': 'user', 'content': f'{clean}\n{prefix}'.rstrip()},
@@ -62,8 +62,11 @@ def choose(system, text, choices, prefix=''):
         reply = response.json()['choices'][0]['message']['content']
     except (KeyError, IndexError, TypeError, ValueError) as err:
         raise RuntimeError('OpenRouter reply was not usable') from err
-    word = re.sub(r'[^a-z]', '', str(reply).strip().split()[0].lower()) if str(reply).strip() else ''
-    for choice, label in zip(choices, labels):
-        if word == label.lower():
-            return choice
-    raise ValueError('OpenRouter named something that is not a label')
+    if not isinstance(reply, str) or not reply.strip():
+        raise RuntimeError('OpenRouter returned an empty reply')
+    # Accept the reply only if exactly one label appears as a whole word.
+    words = set(re.findall(r'[a-z]+', reply.lower()))
+    found = [c for c, label in zip(choices, labels) if label.lower() in words]
+    if len(found) != 1:
+        raise ValueError('OpenRouter reply was not a single label: ' + repr(reply.strip()[:60]))
+    return found[0]
