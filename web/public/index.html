@@ -1,106 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartOrderX2 - Login</title>
-    <link rel="stylesheet" href="style.css">
-<script defer src="/app.js"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartOrderX2 | Supply workspace</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
 <body>
-    <div class="auth-container">
-        <!-- Login Card -->
-        <div id="loginCard" class="auth-card glass">
-            <div class="auth-header">
-                <h1>SmartOrderX2</h1>
-                <p>Sign in to manage your orders</p>
-            </div>
-            <form id="loginForm">
-                <div class="input-group">
-                    <label>Email Address</label>
-                    <input type="email" id="loginEmail" required placeholder="name@company.com">
-                </div>
-                <div class="input-group">
-                    <label>Password</label>
-                    <input minlength="8" type="password" id="loginPassword" required placeholder="••••••••">
-                </div>
-                <button type="submit" id="loginBtn">Login</button>
-            </form><p class="notice" role="status"></p>
-            <button type="button" id="guest">Try sample workspace</button><div class="auth-footer">
-                Don't have an account? <a href="#" class="toggle">Sign up</a>
-            </div>
-        </div>
-
-        <!-- Signup Card -->
-        <div id="signupCard" class="auth-card glass hidden">
-            <div class="auth-header">
-                <h1>Create Account</h1>
-                <p>Get started with SmartOrderX2</p>
-            </div>
-            <form id="signupForm">
-                <div class="input-group">
-                    <label>Full Name</label>
-                    <input type="text" id="signupName" required placeholder="John Doe">
-                </div>
-                <div class="input-group">
-                    <label>Email Address</label>
-                    <input type="email" id="signupEmail" required placeholder="name@company.com">
-                </div>
-                <div class="input-group">
-                    <label>Password</label>
-                    <input minlength="8" type="password" id="signupPassword" required placeholder="••••••••">
-                </div>
-                <button type="submit" id="signupBtn">Sign Up</button>
-            </form><p class="notice" role="status"></p>
-            <div class="auth-footer">
-                Already have an account? <a href="#" class="toggle">Login</a>
-            </div>
-        </div>
-    </div>
-    <footer>Adapted from <a href="https://github.com/manu-ngowda/SmartOrderX2">manu-ngowda / SmartOrderX2</a> · FastAPI order commands</footer>
-
-    <div class="dashboard-layout hidden">
-        <!-- Chat Sidebar -->
-        <aside class="chat-sidebar glass">
-            <div class="chat-header">
-                <h3>Order assistant</h3>
-                <span id="engine" style="font-size: 0.7rem; max-width:52%; color: var(--accent)">FastAPI</span>
-            </div>
-            <div class="chat-messages" id="chatMessages">
-                <div class="message bot">
-                    Hello! I'm your SmartOrderX2 assistant. You can say things like:
-                    <br><br>
-                    • "Create order for 50 gears"
-                    <br>
-                    • "Set SOX-DEMO-01 to In Review"
-                    <br>
-                    • "Log note for SOX-DEMO-01: Quality passed"
-                </div>
-            </div>
-            <div class="chat-input-area">
-                <form id="chatForm" style="display: flex; gap: 0.5rem">
-                    <input type="text" id="chatInput" placeholder="Type a message..." required autocomplete="off">
-                    <button type="submit" style="width: auto; padding: 0.75rem 1rem">Send</button>
-                </form>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <header class="top-bar">
-                <div style="display: flex; align-items: center; gap: 1rem;flex-wrap:wrap">
-                    <div>
-                        <h1 style="font-size: 1.5rem">Order Dashboard</h1>
-                        <p class="text-dim" id="userGreeting">Welcome back</p>
-                    </div>
-                    <button id="seed" style="width:auto">Load sample orders</button>
-                </div>
-                <button id="logout" style="width: auto; padding: 0.5rem 1rem; background: #334155">Logout</button>
-            </header>
-
-            <p role="status" id="status"></p><div class="order-grid" id="orderGrid">
-                <!-- Orders will be rendered here -->
-            </div>
-        </main>
-    </div>
-
-    </body></html>
+<header class="brand-bar"><a href="/" class="wordmark"><span class="brand-mark">S</span> SmartOrderX2</a><span>Supply workspace</span></header>
+<div class="auth-container">
+ <div class="intro"><p class="eyebrow">Industrial order management</p><h1>Manage parts, orders and quality in one workspace.</h1><p>Start with a sample order or use your account to maintain your own records.</p><div class="intro-list"><span>Order catalogue</span><span>Order assistant</span><span>Status and quality notes</span></div></div>
+ <div id="loginCard" class="auth-card"><h2>Welcome back</h2><p>Sign in to your workspace.</p><form id="loginForm"><label for="loginEmail">Email</label><input type="email" id="loginEmail" required autocomplete="email" placeholder="name@company.com"><label for="loginPassword">Password</label><input minlength="8" type="password" id="loginPassword" required autocomplete="current-password"><button type="submit" id="loginBtn">Sign in</button></form><p class="notice" role="status"></p><button type="button" id="guest" class="secondary">Try sample workspace</button><p class="auth-footer">New here? <a href="#" class="toggle">Create account</a></p></div>
+ <div id="signupCard" class="auth-card hidden"><h2>Create account</h2><p>Set up your own order workspace.</p><form id="signupForm"><label for="signupName">Name</label><input id="signupName" required autocomplete="name"><label for="signupEmail">Email</label><input type="email" id="signupEmail" required autocomplete="email"><label for="signupPassword">Password</label><input type="password" minlength="8" id="signupPassword" required autocomplete="new-password"><button type="submit" id="signupBtn">Sign up</button></form><p class="notice" role="status"></p><p class="auth-footer"><a href="#" class="toggle">Back to sign in</a></p></div>
+</div>
+<footer>Adapted from <a href="https://github.com/manu-ngowda/SmartOrderX2">manu-ngowda / SmartOrderX2</a></footer>
+<div class="dashboard-layout hidden">
+ <div class="workspace-nav"><div><p class="eyebrow">Workspace</p><p id="userGreeting">Welcome</p></div><nav><button data-panel="orders" aria-current="page">Orders</button><button data-panel="catalog">Parts catalogue</button><button data-panel="drafts">Order drafts <span id="draftCount">0</span></button></nav><button id="logout" class="secondary">Sign out</button></div>
+ <main class="main-content"><div class="workspace-body">
+ <section id="panel-orders"><header class="top-bar"><div><p class="eyebrow">Operations</p><h1>Order dashboard</h1></div><button id="seed" class="secondary">Load sample orders</button></header><div class="metrics"><div><span>Total orders</span><strong id="total">0</strong></div><div><span>In review</span><strong id="review">0</strong></div><div><span>Accepted</span><strong id="accepted">0</strong></div><div><span>Cancelled</span><strong id="cancelled">0</strong></div></div><p role="status" id="status"></p><div class="order-grid" id="orderGrid"></div></section>
+ <section id="panel-catalog" hidden><header class="top-bar"><div><p class="eyebrow">Parts catalogue</p><h1>Browse sample components</h1><p class="text-dim">Select a part and quantity to prepare an order.</p></div></header><div class="catalog-grid" id="catalogGrid"></div></section>
+ <section id="panel-drafts" hidden><header class="top-bar"><div><p class="eyebrow">Order drafts</p><h1>Ready for review</h1><p class="text-dim">Draft quantities stay in this tab until an order is submitted.</p></div></header><div id="draftGrid"></div><p id="draftNotice" role="status"></p></section>
+ </div>
+ <aside class="chat-sidebar"><div class="chat-header"><div><p class="eyebrow">Assistant</p><h2>Order chat</h2></div><span id="engine">FastAPI NLP</span></div><div class="chat-messages" id="chatMessages" role="log" aria-live="polite"><div class="message bot">How can I help with your orders today? Ask me to list orders, create an order or update a status.</div><div class="suggestions"><button type="button" class="secondary prompt" data-command="List orders">List orders</button><button type="button" class="secondary prompt" data-command="Create order for 50 gears">Create an order</button></div></div><div class="chat-input-area"><form id="chatForm"><label for="chatInput" class="sr">Message</label><input id="chatInput" placeholder="Ask about your orders…" required autocomplete="off"><button type="submit">Send</button></form></div></aside>
+ </main>
+</div>
+</body></html>

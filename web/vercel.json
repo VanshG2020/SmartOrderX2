@@ -18,8 +18,24 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/chat",
       "destination": "/api/index"
+    },
+    {
+      "source": "/api/nlp-health",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/orders-service?target=health"
+    },
+    {
+      "source": "/api/orders",
+      "destination": "/api/orders-service?target=orders"
+    },
+    {
+      "source": "/api/orders/:suffix*",
+      "destination": "/api/orders-service?target=order&suffix=:suffix"
     }
   ],
   "functions": {
