@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "express": "^5.1.0"
   },
   "scripts": {
     "build": "esbuild app.js --bundle --minify --outfile=public/app.js"

@@ -132,3 +132,50 @@ for(const kind of ['signup','login']){
  };
 }
 db.auth.getSession().then(({data})=>{if(data.session&&!guest)enter(data.session.user)});
+
+// Sample parts and independent draft-order controls.
+const catalogue=[
+ {part_name:'Spur gear',material:'Steel'},{part_name:'Mounting bracket',material:'Aluminium'},
+ {part_name:'Bearing sleeve',material:'Bronze'},{part_name:'Hex bolt',material:'Steel'},
+ {part_name:'Shaft',material:'Stainless steel'},{part_name:'Flanged bushing',material:'Bronze'}
+];
+let drafts=[];
+function showPanel(name){
+ for(const id of ['orders','catalog','drafts'])$('#panel-'+id).hidden=id!==name;
+ document.querySelectorAll('[data-panel]').forEach(b=>{b.removeAttribute('aria-current');if(b.dataset.panel===name)b.setAttribute('aria-current','page')});
+}
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
+function renderCatalogue(){
+ const list=$('#catalogGrid');list.replaceChildren();
+ for(const part of catalogue){
+  const card=el('article','','catalog-item');
+  const input=el('input','');input.type='number';input.min='1';input.max='9999999';input.value='1';input.setAttribute('aria-label','Quantity for '+part.part_name);
+  const add=el('button','Add to order drafts');add.onclick=()=>{
+   const quantity=Number(input.value);if(!Number.isInteger(quantity)||quantity<1||quantity>9999999){input.reportValidity();return}
+   drafts.push({...part,quantity});renderDrafts();showPanel('drafts');
+  };
+  card.append(el('h3',part.part_name),el('p',part.material),input,add);list.append(card);
+ }
+}
+function renderDrafts(){
+ $('#draftCount').textContent=drafts.length;
+ const grid=$('#draftGrid');grid.replaceChildren();
+ if(!drafts.length){grid.append(el('p','No drafts. Browse the parts catalogue to add one.','text-dim'));return}
+ for(const draft of drafts){
+  const card=el('article','','draft-item');card.append(el('h3',draft.quantity+' × '+draft.part_name),el('p',draft.material));
+  const submit=el('button','Submit order'),remove=el('button','Remove','secondary');
+  remove.onclick=()=>{drafts=drafts.filter(d=>d!==draft);renderDrafts()};
+  submit.onclick=()=>run(async()=>{
+   if(!drafts.includes(draft)||!confirm('Submit this order for '+draft.quantity+' × '+draft.part_name+'?'))return;
+   submit.disabled=true;
+   try{
+    const fields={...draft,deadline:null};
+    const order=guest?{...fields,order_number:'SOX-'+crypto.randomUUID().slice(0,8).toUpperCase(),status:'Received',created_at:new Date().toISOString(),quality_notes:[],status_history:[]}:await api('/orders','POST',fields);
+    if(guest)orders.unshift(order);
+    drafts=drafts.filter(d=>d!==draft);renderDrafts();say('Created '+order.order_number+' · '+order.part_name);await load();showPanel('orders');
+   }catch(e){$('#draftNotice').textContent=e.message}
+   finally{submit.disabled=false}
+  });card.append(submit,remove);grid.append(card);
+ }
+}
+renderCatalogue();renderDrafts();

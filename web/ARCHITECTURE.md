@@ -1,0 +1,2 @@
+# Order workspace update
+An Express function now handles the authenticated order routes, including retrieval, creation, status changes, cancellation and quality notes. It uses the caller's existing Supabase access and row-level security. The catalogue and order drafts are independent order-management controls in the dashboard; each submission requires confirmation. The guest workspace makes no persistent changes. No database migration is needed. The FastAPI application and existing intent classification routes are unchanged.

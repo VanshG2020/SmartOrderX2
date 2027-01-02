@@ -18,6 +18,18 @@
   ],
   "rewrites": [
     {
+      "source": "/api/orders-health",
+      "destination": "/api/orders-service?target=health"
+    },
+    {
+      "source": "/api/orders",
+      "destination": "/api/orders-service?target=orders"
+    },
+    {
+      "source": "/api/orders/:suffix*",
+      "destination": "/api/orders-service?target=order&suffix=:suffix"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index"
     }

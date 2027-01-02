@@ -97,9 +97,25 @@
                 <button id="logout" style="width: auto; padding: 0.5rem 1rem; background: #334155">Logout</button>
             </header>
 
-            <p role="status" id="status"></p><div class="order-grid" id="orderGrid">
-                <!-- Orders will be rendered here -->
-            </div>
+            <nav class="workspace-tabs" aria-label="Order workspace">
+              <button type="button" data-panel="orders" aria-current="page">Orders</button>
+              <button type="button" data-panel="catalog">Parts catalogue</button>
+              <button type="button" data-panel="drafts">Order drafts <span id="draftCount">0</span></button>
+            </nav>
+            <section id="panel-orders">
+              <p role="status" id="status"></p><div class="order-grid" id="orderGrid"></div>
+            </section>
+            <section id="panel-catalog" hidden>
+              <h2>Sample parts catalogue</h2>
+              <p class="text-dim">Choose a component and quantity to prepare a draft order.</p>
+              <div class="catalog-grid" id="catalogGrid"></div>
+            </section>
+            <section id="panel-drafts" hidden>
+              <h2>Order drafts</h2>
+              <p class="text-dim">Drafts stay in this tab until submitted.</p>
+              <div id="draftGrid"></div>
+              <p id="draftNotice" role="status"></p>
+            </section>
         </main>
     </div>
 
