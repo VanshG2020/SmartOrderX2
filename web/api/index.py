@@ -67,7 +67,7 @@ def health():
 @app.get('/api/orders')
 async def orders(db=Depends(database)):
     return await request(db,'GET','orders',{'order':'created_at.desc',
-        'select':'*,quality_notes(note),status_history(new_status,changed_at)'})
+        'select':'*,quality_notes(id,note,created_at),status_history(new_status,changed_at)'})
 
 @app.get('/api/orders/{order_id}')
 async def get_order(order_id:UUID,db=Depends(database)):
@@ -93,7 +93,16 @@ async def set_status(order_id:UUID,change:OrderStatusUpdate,db=Depends(database)
     return await update(db,order_id,change.previous,change.status)
 
 @app.delete('/api/orders/{order_id}/cancel')
-async def cancel(order_id:UUID,db=Depends(database)):
+async def cancel(order_id:UUID,ref_date:date|None=None,db=Depends(database)):
+    rows=await request(db,'GET','orders',{'id':'eq.'+str(order_id),'select':'status,created_at'})
+    if not rows: raise HTTPException(404,'Order not found.')
+    order=rows[0]
+    if order['status']!='Accepted':
+        raise HTTPException(400,"Cannot cancel: only 'Accepted' orders can be cancelled (current status: "+order['status']+').')
+    if ref_date:
+        diff=(ref_date-date.fromisoformat(order['created_at'][:10])).days
+        if diff<0 or diff>30:
+            raise HTTPException(400,f'Cannot cancel: the reference date must be 0 to 30 days after the order was created (difference: {diff} days).')
     return await update(db,order_id,'Accepted','Cancelled')
 
 @app.post('/api/orders/{order_id}/quality',status_code=201)

@@ -4,20 +4,20 @@ Adapted from [manu-ngowda/SmartOrderX2](https://github.com/manu-ngowda/SmartOrde
 
 ## Try it
 
-Choose **Try sample workspace** for an in-memory session. Refreshing clears sample changes. Signed-in users can load the three samples once per account and save their own orders in Supabase.
+Create an account on the login page, then use the dashboard chat to create orders and save them in Supabase. The layout follows the original: a separate login page and dashboard, with a Reference Date selector that decides which orders can be cancelled.
 
 - Create order for 20 bolts made of steel
-- Set SOX-DEMO-01 to Accepted
-- Log note for SOX-DEMO-01: Inspection complete
+- Set SOX-123 to Accepted
+- Log note for SOX-123: Inspection complete
 - What have I ordered?
-- Please approve SOX-DEMO-01
-- Save a comment on SOX-DEMO-02: Checked
+- Please approve SOX-123
+- Save a comment on SOX-124: Checked
 
 Only accepted orders within the 30-day window can be cancelled. Never enter sensitive data in a demo.
 
 ## Build
 
-Run `npm ci` and `npm run build` in this directory. The public directory contains static assets. Vercel also serves api/index.py with the dependencies in requirements.txt. Vercel uses web as its root. The browser uses a publishable key. For another Supabase instance, set the URL and publishable key in app.js and api/index.py, update the CSP in vercel.json and provision equivalent per-user tables, policies, sample RPC and history trigger. The legacy development schema disables row-level security and should not be used for this build.
+Run `npm ci` and `npm run build` in this directory. The public directory contains static assets. Vercel also serves api/index.py with the dependencies in requirements.txt. Vercel uses web as its root. The browser uses a publishable key. For another Supabase instance, set the URL and publishable key in src/supabase.js and api/index.py, update the CSP in vercel.json and provision equivalent per-user tables, policies, sample RPC and history trigger. The legacy development schema disables row-level security and should not be used for this build.
 
 
 ## Inference

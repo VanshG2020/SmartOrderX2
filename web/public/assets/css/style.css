@@ -239,17 +239,14 @@ button:hover {
 
 .hidden { display: none !important; }
 
+/* Deployment fixes kept from the Vercel build: long text wrapping and narrow screens */
 :root{--primary:#5755d9;--primary-hover:#4543c1}
 body{background:radial-gradient(ellipse at top left,#202949,#0d1324 70%);min-height:100vh}
 .auth-container{padding:32px 16px;min-height:92vh;height:auto}
 footer{text-align:center;padding:12px;font-size:13px;color:#acbad4}
 a,.auth-footer a{color:#b4bcff}
-#guest{background:transparent;border:1px solid #6373a1;margin-top:12px}
-#guest:hover{background:#334155}
-.notice,#status{color:#9ae8d6;font-size:14px;margin:10px 0}
 .message,.order-card{overflow-wrap:anywhere;white-space:pre-line}
 .order-card h3{color:#c3cbff;margin:10px 0}
-.order-card button{margin-top:10px;padding:8px;font-size:14px}
 .order-card p,.text-dim{color:#b3c2db}
 .main-content,.chat-sidebar{min-height:0;min-width:0}
 .top-bar{gap:15px;flex-wrap:wrap}

@@ -4,6 +4,6 @@
     "esbuild": "^0.28.2"
   },
   "scripts": {
-    "build": "esbuild app.js --bundle --minify --outfile=public/app.js"
+    "build": "esbuild src/login-page.js src/dashboard-page.js --bundle --minify --format=esm --target=es2022 --outdir=public/assets/js"
   }
 }
