@@ -169,7 +169,8 @@ def classify(body: ChatMessage):
     engine=MODEL
     try:
         model=LABELS[tag(msg)]
-    except (ValueError,ImportError,RuntimeError,OSError):
+    except (ValueError,ImportError,RuntimeError,OSError) as err:
+        print('AI fallback to TF-IDF:',err)
         engine='TF-IDF'
         model=None
     intent=predict(msg,model)
