@@ -62,7 +62,7 @@ async def request(db,method,resource,filters=None,body=None):
 
 @app.get('/api/health')
 def health():
-    return {'status':'ok'}
+    return {'status':'ok','ai':'openrouter' if configured() else 'tf-idf'}
 
 @app.get('/api/orders')
 async def orders(db=Depends(database)):
@@ -132,7 +132,8 @@ def parse_command(body:ChatMessage):
         return dict(intent='create_order',quantity=int(match[1]),part_name=part,material=material,deadline=deadline)
     return dict(intent='unknown')
 
-from small_model import choose, MODEL
+from functools import lru_cache
+from openrouter_client import choose, MODEL, configured
 from intent import REF, QTY, predict
 
 EXAMPLES = """Request: Please purchase 30 bolts
@@ -151,6 +152,12 @@ Request: """
 LABELS={'create':'create_order','view':'get_order','list':'list_orders',
         'change':'update_status','note':'add_quality_note','other':'unknown'}
 
+@lru_cache(maxsize=256)
+def tag(msg):
+    # Repeated messages reuse the answer; failures raise, so they are never cached.
+    return choose('Tag each request with its intent. Use only create, view, list, change, note, other.',
+                  EXAMPLES+msg, [' '+x for x in LABELS],prefix='Intent:').strip()
+
 @app.post('/api/chat')
 def classify(body: ChatMessage):
     """Model proposes an intent. Validate entities independently of predictions."""
@@ -161,9 +168,7 @@ def classify(body: ChatMessage):
         return dict(intent='unknown',engine='validation',source='ambiguous')
     engine=MODEL
     try:
-        label=choose('Tag each request with its intent. Use only create, view, list, change, note, other.',
-                     EXAMPLES+msg, [' '+x for x in LABELS],prefix='Intent:').strip()
-        model=LABELS[label]
+        model=LABELS[tag(msg)]
     except (ValueError,ImportError,RuntimeError,OSError):
         engine='TF-IDF'
         model=None
